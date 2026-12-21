@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zamani - Fix Register</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>body{font-family:sans-serif;background:#0f172a;color:white;padding:20px}input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;font-size:16px}button{width:100%;padding:15px;background:#22c55e;border:0;border-radius:10px;font-size:18px;font-weight:bold} #msg{background:#1e293b;padding:12px;border-radius:10px;margin-top:12px;min-height:40px}</style>
+</head><body>
+<h2>Zamani - REGISTER (Fixed)</h2>
+<input id="name" placeholder="Full Name">
+<input id="username" placeholder="Username - no space">
+<input id="email" placeholder="Email" type="email">
+<input id="pass" placeholder="Password 6+ chars" type="password">
+<button onclick="doReg()">REGISTER</button>
+<div id="msg">Ready... Press REGISTER</div>
+<script>
+const firebaseConfig={apiKey:"AIzaSyC2M-fTlc2eQ1mYqPco_hkKXQHB-zqks74",authDomain:"zamani-fb107.firebaseapp.com",projectId:"zamani-fb107",storageBucket:"zamani-fb107.firebasestorage.app",messagingSenderId:"57628060565",appId:"1:57628060565:web:0db0377087c7fbe22ae49c",measurementId:"G-CQR63L5QMZ"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(); const db=firebase.firestore();
+async function doReg(){
+  const m=document.getElementById('msg');
+  m.innerText="Working... please wait...";
+  const name=document.getElementById('name').value.trim();
+  const username=document.getElementById('username').value.trim();
+  const email=document.getElementById('email').value.trim();
+  const pass=document.getElementById('pass').value;
+  if(!name||!username||!email||!pass){m.innerText="Fill all fields!";alert("Fill all fields!");return;}
+  if(username.includes(" ")){m.innerText="Username no space!";alert("Username no space!");return;}
+  if(pass.length<6){m.innerText="Password must be 6+";alert("Password must be 6+");return;}
+  try{
+    const cred=await auth.createUserWithEmailAndPassword(email,pass);
+    await db.collection("users").doc(cred.user.uid).set({name:name,username:username,email:email,createdAt:new Date().toISOString()});
+    m.innerText="SUCCESS! Account Created for "+username;
+    alert("Account Created! "+username);
+  }catch(e){m.innerText="ERROR: "+e.message; alert("ERROR: "+e.message);}
+}
+</script></body></html>
